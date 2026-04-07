@@ -18,82 +18,85 @@ const NAV_LINKS = [
 ];
 
 interface SidebarProps {
+  isMobile?: boolean;
   mobileOpen?: boolean;
   onClose?: () => void;
 }
 
-export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
+export function Sidebar({ isMobile = false, mobileOpen = false, onClose }: SidebarProps) {
   const pathname = usePathname();
+
+  const transform = isMobile ? (mobileOpen ? "translateX(0)" : "translateX(-100%)") : "translateX(0)";
 
   return (
     <aside
-      className={`sidebar-drawer glass-sidebar fixed inset-y-0 left-0 z-40 flex flex-col${mobileOpen ? " sidebar-open" : ""}`}
-      style={{ width: "var(--sidebar-width)" }}
+      className="glass-sidebar"
+      style={{
+        position: "fixed",
+        top: 0, left: 0, bottom: 0,
+        width: "var(--sidebar-width)",
+        zIndex: 40,
+        display: "flex",
+        flexDirection: "column",
+        transform,
+        transition: "transform 300ms cubic-bezier(.16,1,.3,1)",
+      }}
     >
       {/* Brand */}
-      <div className="flex items-center gap-2.5 px-4 py-5 border-b border-blue-100/60 relative">
+      <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "20px 16px", borderBottom: "1px solid rgba(37,99,235,0.08)", position: "relative" }}>
         {/* Mobile close button */}
-        <button
-          className="md:hidden absolute top-3 right-3 p-1.5"
-          style={{ color: "#94a3b8", background: "none", border: "none", cursor: "pointer" }}
-          onClick={onClose}
-        >
-          <X size={16} />
-        </button>
-
-        <div
-          className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
-          style={{
-            background: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)",
-            boxShadow: "0 2px 10px rgba(37,99,235,0.35)",
-          }}
-        >
-          <Youtube size={14} className="text-white" />
+        {isMobile && (
+          <button
+            onClick={onClose}
+            style={{ position: "absolute", top: 10, right: 10, padding: 6, color: "#94a3b8", background: "none", border: "none", cursor: "pointer" }}
+          >
+            <X size={16} />
+          </button>
+        )}
+        <div style={{
+          width: 32, height: 32, borderRadius: 12, flexShrink: 0,
+          background: "linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%)",
+          boxShadow: "0 2px 10px rgba(37,99,235,0.35)",
+          display: "flex", alignItems: "center", justifyContent: "center",
+        }}>
+          <Youtube size={14} color="white" />
         </div>
-        <div className="min-w-0">
-          <p className="text-xs font-bold text-slate-800 leading-none truncate">YouTube Agency OS</p>
-          <p className="text-[10px] text-slate-400 leading-none mt-0.5">by FASTR AI</p>
+        <div style={{ minWidth: 0 }}>
+          <p style={{ fontSize: 12, fontWeight: 700, color: "#0f172a", lineHeight: 1, margin: 0 }}>YouTube Agency OS</p>
+          <p style={{ fontSize: 10, color: "#94a3b8", lineHeight: 1, marginTop: 3, marginBottom: 0 }}>by FASTR AI</p>
         </div>
-        <span
-          className="ml-auto rounded-full text-[9px] font-bold px-1.5 py-0.5 leading-none tracking-wide flex-shrink-0"
-          style={{ background: "rgba(37,99,235,0.1)", color: "#2563eb" }}
-        >
-          DEMO
-        </span>
+        <span style={{
+          marginLeft: "auto", borderRadius: 100, fontSize: 9, fontWeight: 700,
+          padding: "2px 6px", letterSpacing: "0.05em", flexShrink: 0,
+          background: "rgba(37,99,235,0.1)", color: "#2563eb",
+        }}>DEMO</span>
       </div>
 
       {/* Nav */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
-        <p className="heading-xs px-2 mb-3">Navigation</p>
+      <nav style={{ flex: 1, overflowY: "auto", padding: "16px 12px" }}>
+        <p style={{ fontSize: 11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.08em", color: "#94a3b8", padding: "0 8px", marginBottom: 12, marginTop: 0 }}>
+          Navigation
+        </p>
         {NAV_LINKS.map(({ href, label, icon: Icon }) => {
-          const isActive =
-            href === "/clients"
-              ? pathname === "/clients" || pathname.startsWith("/clients/")
-              : pathname === href || pathname.startsWith(href + "/");
+          const isActive = href === "/clients"
+            ? pathname === "/clients" || pathname.startsWith("/clients/")
+            : pathname === href || pathname.startsWith(href + "/");
           return (
             <Link
               key={href}
               href={href}
               onClick={onClose}
-              className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-all duration-150 group ${
-                isActive
-                  ? "text-blue-700"
-                  : "text-slate-500 hover:text-slate-800 hover:bg-blue-50/60"
-              }`}
-              style={
-                isActive
-                  ? {
-                      background: "rgba(37,99,235,0.08)",
-                      border: "1px solid rgba(37,99,235,0.15)",
-                      boxShadow: "0 1px 4px rgba(37,99,235,0.08)",
-                    }
-                  : { border: "1px solid transparent" }
-              }
+              style={{
+                display: "flex", alignItems: "center", gap: 10,
+                padding: "8px 12px", borderRadius: 12, marginBottom: 2,
+                fontSize: 14, fontWeight: 500, textDecoration: "none",
+                transition: "all 150ms ease",
+                color: isActive ? "#1d4ed8" : "#64748b",
+                background: isActive ? "rgba(37,99,235,0.08)" : "transparent",
+                border: isActive ? "1px solid rgba(37,99,235,0.15)" : "1px solid transparent",
+              }}
             >
-              <Icon
-                size={15}
-                className={isActive ? "text-blue-600" : "text-slate-400 group-hover:text-slate-600"}
-              />
+              <Icon size={15} color={isActive ? "#2563eb" : "#94a3b8"} />
               {label}
             </Link>
           );
@@ -101,8 +104,8 @@ export function Sidebar({ mobileOpen = false, onClose }: SidebarProps) {
       </nav>
 
       {/* Footer */}
-      <div className="px-5 py-3.5 border-t border-blue-100/60">
-        <p className="text-[10px] text-slate-400">FASTR AI © 2026</p>
+      <div style={{ padding: "14px 20px", borderTop: "1px solid rgba(37,99,235,0.08)" }}>
+        <p style={{ fontSize: 10, color: "#94a3b8", margin: 0 }}>FASTR AI © 2026</p>
       </div>
     </aside>
   );
